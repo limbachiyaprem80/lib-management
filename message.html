@@ -1,0 +1,789 @@
+ <!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Message Box</title>
+
+Font Awesome 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+}
+
+/* Chat Container */
+.chat-container {
+    width: 350px;
+    height: 500px;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header */
+.chat-header {
+    background: #007bff;
+    color: #fff;
+    padding: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Body */
+.chat-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Messages */
+.message {
+    max-width: 70%;
+    padding: 8px 12px;
+    margin: 5px 0;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.received {
+    background: #eee;
+    align-self: flex-start;
+}
+
+.sent {
+    background: #007bff;
+    color: #fff;
+    align-self: flex-end;
+}
+
+/* Footer */
+.chat-footer {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+.chat-footer input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+}
+
+.chat-footer button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chat-container {
+        width: 90%;
+        height: 80%;
+        right: 5%;
+        bottom: 10px;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<div class="chat-container">
+
+    <div class="chat-header">
+        <i class="fas fa-comment"></i>
+        Messages
+    </div>
+
+    <div class="chat-body" id="chatBody">
+        <div class="message received">Hello! How can I help you?</div>
+    </div>
+
+    <div class="chat-footer">
+        <input type="text" id="messageInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+
+</div>
+
+<script>
+function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const chatBody = document.getElementById("chatBody");
+
+    if (input.value.trim() !== "") {
+        const msg = document.createElement("div");
+        msg.classList.add("message", "sent");
+        msg.innerText = input.value;
+
+        chatBody.appendChild(msg);
+        input.value = "";
+
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+}
+</script>
+
+</body>
+</html>  -->
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Message Box</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+}
+
+/* Floating Button */
+.chat-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #007bff;
+    color: #fff;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    font-size: 22px;
+}
+
+/* Chat Box */
+.chat-container {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 350px;
+    height: 500px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scale(0);
+    transform-origin: bottom right;
+    transition: 0.3s ease;
+}
+
+/* Active state */
+.chat-container.active {
+    transform: scale(1);
+}
+
+/* Header */
+.chat-header {
+    background: #007bff;
+    color: #fff;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header span {
+    font-weight: bold;
+}
+
+/* Close button */
+.close-btn {
+    cursor: pointer;
+}
+
+/* Chat Body */
+.chat-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Messages */
+.message {
+    max-width: 75%;
+    padding: 8px 12px;
+    margin: 5px 0;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.received {
+    background: #eee;
+    align-self: flex-start;
+}
+
+.sent {
+    background: #007bff;
+    color: #fff;
+    align-self: flex-end;
+}
+
+/* Footer */
+.chat-footer {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+.chat-footer input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+}
+
+.chat-footer button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chat-container {
+        width: 95%;
+        height: 80%;
+        right: 2.5%;
+        bottom: 80px;
+    }
+
+    .chat-toggle {
+        right: 15px;
+        bottom: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+ //Floating Button 
+<div class="chat-toggle" onclick="toggleChat()">
+    <i class="fas fa-comment"></i>
+</div>
+
+ //Chat Box 
+<div class="chat-container" id="chatBox">
+
+    <div class="chat-header">
+        <span><i class="fas fa-comments"></i> Messages</span>
+        <i class="fas fa-times close-btn" onclick="toggleChat()"></i>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+        <div class="message received">Hello 👋 How can I help you?</div>
+    </div>
+
+    <div class="chat-footer">
+        <input type="text" id="messageInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+
+</div>
+
+<script>
+function toggleChat() {
+    document.getElementById("chatBox").classList.toggle("active");
+}
+
+function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const chatBody = document.getElementById("chatBody");
+
+    if (input.value.trim() !== "") {
+        const msg = document.createElement("div");
+        msg.classList.add("message", "sent");
+        msg.innerText = input.value;
+
+        chatBody.appendChild(msg);
+        input.value = "";
+
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+}
+
+/* Enter key support */
+document.getElementById("messageInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html> -->
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Chat Box</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* Toggle Button */
+.chat-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #007bff;
+    color: #fff;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+/* Chat Box */
+.chat-container {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 350px;
+    height: 500px;
+    background: #fff;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    transform: scale(0);
+    transition: 0.3s;
+    overflow: hidden;
+}
+
+.chat-container.active {
+    transform: scale(1);
+}
+
+/* Header */
+.chat-header {
+    background: #007bff;
+    color: #fff;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Body */
+.chat-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+/* Message */
+.message {
+    max-width: 75%;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.sent {
+    background: #007bff;
+    color: white;
+    margin-left: auto;
+}
+
+.received {
+    background: #eee;
+}
+
+/* Time */
+.time {
+    font-size: 10px;
+    opacity: 0.6;
+}
+
+/* Footer */
+.chat-footer {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+.chat-footer input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+}
+
+.chat-footer button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px;
+}
+
+/* Mobile Full Screen */
+@media (max-width: 600px) {
+    .chat-container {
+        width: 100%;
+        height: 100%;
+        right: 0;
+        bottom: 0;
+        border-radius: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-toggle" onclick="toggleChat()">
+    <i class="fas fa-comment"></i>
+</div>
+
+<div class="chat-container" id="chatBox">
+
+    <div class="chat-header">
+        <span>Messages</span>
+        <i class="fas fa-times" onclick="toggleChat()"></i>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <div class="chat-footer">
+        <input type="text" id="messageInput" placeholder="Type message...">
+        <button onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+
+</div>
+
+<script>
+function toggleChat() {
+    document.getElementById("chatBox").classList.toggle("active");
+}
+
+/* Load saved messages */
+window.onload = function() {
+    const saved = localStorage.getItem("chat");
+    if (saved) {
+        document.getElementById("chatBody").innerHTML = saved;
+    } else {
+        addMessage("Hello 👋 How can I help you?", "received");
+    }
+};
+
+function getTime() {
+    let d = new Date();
+    return d.getHours() + ":" + d.getMinutes();
+}
+
+function addMessage(text, type) {
+    const chatBody = document.getElementById("chatBody");
+
+    const msg = document.createElement("div");
+    msg.classList.add("message", type);
+    msg.innerHTML = text + "<div class='time'>" + getTime() + "</div>";
+
+    chatBody.appendChild(msg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    localStorage.setItem("chat", chatBody.innerHTML);
+}
+
+function sendMessage() {
+    const input = document.getElementById("messageInput");
+
+    if (input.value.trim() !== "") {
+        addMessage(input.value, "sent");
+
+        setTimeout(() => {
+            addMessage("Thanks for your message!", "received");
+        }, 1000);
+
+        input.value = "";
+    }
+}
+
+/* Enter key */
+document.getElementById("messageInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Library Chat UI</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* 🌈 Dynamic Background */
+body::before {
+    content: "";
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, #007bff, #00c6ff, #6a11cb, #2575fc);
+    animation: bgMove 10s infinite linear;
+    z-index: -1;
+}
+
+@keyframes bgMove {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(-25%, -25%); }
+    100% { transform: translate(0,0); }
+}
+
+/* Center Layout */
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+/* Chat Box */
+.chat-container {
+    width: 350px;
+    height: 500px;
+    background: #fff;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* Header */
+.chat-header {
+    background: #007bff;
+    color: #fff;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Body */
+.chat-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Messages */
+.message {
+    max-width: 75%;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.sent {
+    background: #007bff;
+    color: white;
+    margin-left: auto;
+}
+
+.received {
+    background: #eee;
+}
+
+/* Footer */
+.chat-footer {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+.chat-footer input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+}
+
+.chat-footer button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .chat-container {
+        width: 95%;
+        height: 90%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="chat-container">
+
+        <div class="chat-header">
+            📚 Digital Library Assistant
+        </div>
+
+        <div class="chat-body" id="chatBody">
+            <div class="message received">
+                👋 Welcome!<br><br>
+                Type commands:<br>
+                📚 books<br>
+                📖 issue<br>
+                📊 report<br>
+                👤 login<br>
+                📊 dashboard
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" id="messageInput" placeholder="Type command...">
+            <button onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const chatBody = document.getElementById("chatBody");
+
+    let text = input.value.trim().toLowerCase();
+
+    if (text !== "") {
+
+        // User message
+        const userMsg = document.createElement("div");
+        userMsg.classList.add("message", "sent");
+        userMsg.innerText = text;
+        chatBody.appendChild(userMsg);
+
+        input.value = "";
+
+        // Bot response
+        setTimeout(() => {
+            const botMsg = document.createElement("div");
+            botMsg.classList.add("message", "received");
+
+            let response = "";
+
+            if (text.includes("hi") || text.includes("hello")) {
+                response = "👋 Hello!\nTry: books / issue / report / login";
+            }
+
+            else if (text.includes("books")) {
+                response = "📚 Opening Books Page...";
+                setTimeout(() => window.location.href = "books.html", 1000);
+            }
+
+            else if (text.includes("issue")) {
+                response = "📖 Opening Issue Page...";
+                setTimeout(() => window.location.href = "issue.html", 1000);
+            }
+
+            else if (text.includes("report")) {
+                response = "📊 Opening Report...";
+                setTimeout(() => window.location.href = "report.html", 1000);
+            }
+
+            else if (text.includes("login")) {
+                response = "🔑 Opening Login...";
+                setTimeout(() => window.location.href = "login.html", 1000);
+            }
+
+            else if (text.includes("dashboard")) {
+                response = "📊 Opening Dashboard...";
+                setTimeout(() => window.location.href = "dashboard.html", 1000);
+            }
+
+            else {
+                response = "❌ Unknown command\nTry: books / issue / report / login";
+            }
+
+            botMsg.innerText = response;
+            chatBody.appendChild(botMsg);
+
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+        }, 500);
+    }
+}
+
+/* Enter key */
+document.getElementById("messageInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Books - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="students.html">Students</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+            
+            <div class="dropdown">
+                <div class="dropdown-toggle">👤 <span id="userName">Admin</span></div>
+                <div class="dropdown-menu">
+                    <a href="profile.html">👤 My Profile</a>
+                    <a href="settings.html">⚙️ Settings</a>
+                    <a href="#" id="logoutBtn">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+        
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html">📊 Dashboard</a></li>
+            <li><a href="books.html">📚 Manage Books</a></li>
+            <li><a href="students.html">👥 Manage Students</a></li>
+            <li><a href="issue.html" class="active">📖 Issue Books</a></li>
+            <li><a href="issued-books.html">📋 View Issued Books</a></li>
+            <li><a href="fines.html">💰 Manage Fines</a></li>
+            <li><a href="reports.html">📊 Reports</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+            <li><a href="about.html">ℹ️ About</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📖 Issue / Return Books</h1>
+            <button class="btn btn-primary" id="issueBookBtn">➕ Issue New Book</button>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>Status:</label>
+                <select id="statusFilter">
+                    <option value="">All</option>
+                    <option value="issued">Issued</option>
+                    <option value="returned">Returned</option>
+                </select>
+            </div>
+            <button class="btn btn-secondary" id="filterBtn">🔍 Filter</button>
+        </div>
+
+        <div id="messageBox"></div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Student</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Fine</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="issuedTable">
+                    <tr><td colspan="8" class="loading-spinner"><div class="spinner"></div><p>Loading...</p></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="issueModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Issue New Book</h2>
+                <button class="modal-close" id="closeModalBtn">×</button>
+            </div>
+            
+            <form id="issueForm">
+                <div class="form-group">
+                    <label>Select Student *</label>
+                    <select id="selectStudent" required>
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Select Book *</label>
+                    <select id="selectBook" required>
+                        <option value="">Select Book</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Issue Date *</label>
+                    <input type="date" id="issueDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Due Date *</label>
+                    <input type="date" id="dueDate" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">📖 Issue Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="returnModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Return Book</h2>
+                <button class="modal-close" id="closeReturnBtn">×</button>
+            </div>
+            
+            <form id="returnForm">
+                <input type="hidden" id="returnIssueId">
+                
+                <div class="form-group">
+                    <label>Book</label>
+                    <input type="text" id="returnBookInfo" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label>Student</label>
+                    <input type="text" id="returnStudentInfo" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label>Return Date</label>
+                    <input type="date" id="returnDate">
+                </div>
+                
+                <div class="form-group">
+                    <label>Fine Amount ($)</label>
+                    <input type="number" id="fineAmount" value="0" min="0" step="0.01">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelReturnBtn">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="confirmReturnBtn">✅ Mark as Returned</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, getDoc, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function showMessage(message, type = 'success') {
+            const box = document.getElementById('messageBox');
+            box.innerHTML = `<div class="alert alert-${type} show">${message}</div>`;
+            setTimeout(() => box.innerHTML = '', 3000);
+        }
+
+        const user = getCurrentUser();
+        if (!user) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('userName').textContent = user.name || 'Admin';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        const issueModal = document.getElementById('issueModal');
+        const returnModal = document.getElementById('returnModal');
+
+        document.getElementById('issueBookBtn').addEventListener('click', async () => {
+            document.getElementById('issueForm').reset();
+            document.getElementById('issueDate').value = new Date().toISOString().split('T')[0];
+            
+            const dueDate = new Date();
+            dueDate.setDate(dueDate.getDate() + 14);
+            document.getElementById('dueDate').value = dueDate.toISOString().split('T')[0];
+            
+            const studentSelect = document.getElementById('selectStudent');
+            studentSelect.innerHTML = '<option value="">Loading students...</option>';
+            const studentsSnap = await getDocs(query(collection(db, 'students'), orderBy('name')));
+            studentSelect.innerHTML = '<option value="">Select Student</option>';
+            studentsSnap.forEach(doc => {
+                const s = doc.data();
+                studentSelect.innerHTML += `<option value="${doc.id}">${s.name} (${s.rollNumber})</option>`;
+            });
+            
+            const bookSelect = document.getElementById('selectBook');
+            bookSelect.innerHTML = '<option value="">Loading books...</option>';
+            const booksSnap = await getDocs(query(collection(db, 'books'), orderBy('title')));
+            bookSelect.innerHTML = '<option value="">Select Book</option>';
+            booksSnap.forEach(doc => {
+                const b = doc.data();
+                if (b.quantity > 0) {
+                    bookSelect.innerHTML += `<option value="${doc.id}">${b.title} - ${b.author} (Available: ${b.quantity})</option>`;
+                }
+            });
+            
+            issueModal.classList.add('active');
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => issueModal.classList.remove('active'));
+        document.getElementById('cancelBtn').addEventListener('click', () => issueModal.classList.remove('active'));
+        document.getElementById('closeReturnBtn').addEventListener('click', () => returnModal.classList.remove('active'));
+        document.getElementById('cancelReturnBtn').addEventListener('click', () => returnModal.classList.remove('active'));
+
+        issueModal.addEventListener('click', (e) => { if (e.target === issueModal) issueModal.classList.remove('active'); });
+        returnModal.addEventListener('click', (e) => { if (e.target === returnModal) returnModal.classList.remove('active'); });
+
+        async function loadIssuedBooks() {
+            const issuedTable = document.getElementById('issuedTable');
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            issuedTable.innerHTML = '<tr><td colspan="8" class="loading-spinner"><div class="spinner"></div><p>Loading...</p></td></tr>';
+
+            try {
+                const q = query(collection(db, 'issuedBooks'), orderBy('createdAt', 'desc'));
+                const snapshot = await getDocs(q);
+
+                let records = [];
+                snapshot.forEach(docSnap => {
+                    records.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                if (statusFilter) {
+                    records = records.filter(r => r.status === statusFilter);
+                }
+
+                if (records.length === 0) {
+                    issuedTable.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>No issued books found.</p></div></td></tr>';
+                    return;
+                }
+
+                issuedTable.innerHTML = records.map(record => {
+                    const formatDate = (d) => {
+                        if (!d) return 'N/A';
+                        try {
+                            if (typeof d === 'string') return new Date(d).toLocaleDateString();
+                            if (d.seconds) return new Date(d.seconds * 1000).toLocaleDateString();
+                        } catch (e) { return 'N/A'; }
+                        return 'N/A';
+                    };
+
+                    const statusClass = record.status === 'returned' ? 'badge-success' : 'badge-warning';
+                    const fine = record.fine || 0;
+                    
+                    return `
+                        <tr>
+                            <td><strong>${record.bookTitle || 'N/A'}</strong></td>
+                            <td>${record.studentName || 'N/A'}</td>
+                            <td>${formatDate(record.issueDate)}</td>
+                            <td>${formatDate(record.dueDate)}</td>
+                            <td>${formatDate(record.returnDate)}</td>
+                            <td><strong style="color: ${fine > 0 ? 'var(--danger)' : 'var(--gray-600)'};">$${fine.toFixed(2)}</strong></td>
+                            <td><span class="badge ${statusClass}">${record.status}</span></td>
+                            <td>
+                                ${record.status === 'issued' ? `<button class="btn btn-success btn-sm" onclick="returnBook('${record.id}')">✅ Return</button>` : '<span class="badge badge-success">Completed</span>'}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Error loading:', error);
+                issuedTable.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>Error loading data.</p></div></td></tr>';
+            }
+        }
+
+        window.returnBook = async function(issueId) {
+            try {
+                const issueSnap = await getDoc(doc(db, 'issuedBooks', issueId));
+                if (issueSnap.exists()) {
+                    const issue = issueSnap.data();
+                    document.getElementById('returnIssueId').value = issueId;
+                    document.getElementById('returnBookInfo').value = issue.bookTitle || '';
+                    document.getElementById('returnStudentInfo').value = issue.studentName || '';
+                    document.getElementById('returnDate').value = new Date().toISOString().split('T')[0];
+                    
+                    const due = new Date(issue.dueDate);
+                    const today = new Date();
+                    const diffDays = Math.ceil((today - due) / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays > 0) {
+                        document.getElementById('fineAmount').value = (diffDays * 5).toFixed(2);
+                    } else {
+                        document.getElementById('fineAmount').value = '0';
+                    }
+                    
+                    returnModal.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error loading issue data', 'error');
+            }
+        };
+
+        document.getElementById('returnForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const issueId = document.getElementById('returnIssueId').value;
+            const fine = parseFloat(document.getElementById('fineAmount').value) || 0;
+            
+            try {
+                const issueSnap = await getDoc(doc(db, 'issuedBooks', issueId));
+                if (issueSnap.exists()) {
+                    const issue = issueSnap.data();
+                    
+                    const bookSnap = await getDoc(doc(db, 'books', issue.bookId));
+                    if (bookSnap.exists()) {
+                        await updateDoc(doc(db, 'books', issue.bookId), {
+                            quantity: bookSnap.data().quantity + 1
+                        });
+                    }
+                    
+                    await updateDoc(doc(db, 'issuedBooks', issueId), {
+                        status: 'returned',
+                        returnDate: new Date().toISOString(),
+                        fine: fine
+                    });
+                    
+                    returnModal.classList.remove('active');
+                    showMessage('Book returned successfully!');
+                    loadIssuedBooks();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error returning book', 'error');
+            }
+        });
+
+        document.getElementById('issueForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const studentId = document.getElementById('selectStudent').value;
+            const bookId = document.getElementById('selectBook').value;
+            const issueDate = document.getElementById('issueDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+            
+            if (!studentId || !bookId || !issueDate || !dueDate) {
+                showMessage('Please fill all required fields!', 'error');
+                return;
+            }
+            
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerHTML = '⏳ Processing...';
+            saveBtn.disabled = true;
+            
+            try {
+                const studentSnap = await getDoc(doc(db, 'students', studentId));
+                const bookSnap = await getDoc(doc(db, 'books', bookId));
+                
+                if (!studentSnap.exists() || !bookSnap.exists()) {
+                    showMessage('Invalid student or book!', 'error');
+                    saveBtn.innerHTML = '📖 Issue Book';
+                    saveBtn.disabled = false;
+                    return;
+                }
+                
+                const student = studentSnap.data();
+                const book = bookSnap.data();
+                
+                if (book.quantity <= 0) {
+                    showMessage('Book not available!', 'error');
+                    saveBtn.innerHTML = '📖 Issue Book';
+                    saveBtn.disabled = false;
+                    return;
+                }
+                
+                await updateDoc(doc(db, 'books', bookId), {
+                    quantity: book.quantity - 1
+                });
+                
+                await addDoc(collection(db, 'issuedBooks'), {
+                    studentName: student.name,
+                    studentRoll: student.rollNumber,
+                    bookTitle: book.title,
+                    bookIsbn: book.isbn,
+                    issueDate: new Date(issueDate).toISOString(),
+                    dueDate: new Date(dueDate).toISOString(),
+                    status: 'issued',
+                    fine: 0,
+                    createdAt: new Date().toISOString()
+                });
+                
+                issueModal.classList.remove('active');
+                showMessage('Book issued successfully!');
+                loadIssuedBooks();
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error issuing book: ' + error.message, 'error');
+            } finally {
+                saveBtn.innerHTML = '📖 Issue Book';
+                saveBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('filterBtn').addEventListener('click', loadIssuedBooks);
+
+        loadIssuedBooks();
+    </script>
+</body>
+</html>

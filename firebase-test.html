@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Test - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        <div class="nav-menu">
+            <a href="index.html" class="btn btn-secondary">🏠 Home</a>
+        </div>
+    </nav>
+
+    <main class="main-content" style="margin-left: 0;">
+        <div class="page-header">
+            <h1>🔧 Firebase Connection Test</h1>
+        </div>
+
+        <div class="card" style="max-width: 800px;">
+            <div id="testResults" style="margin-bottom: 1rem;"></div>
+            
+            <h3 style="margin-top: 1.5rem;">Test Data Creation:</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+                <button class="btn btn-primary" onclick="testConnection()">
+                    🔌 Test Connection
+                </button>
+                <button class="btn btn-success" onclick="addTestData()">
+                    ➕ Add Test Data
+                </button>
+                <button class="btn btn-danger" onclick="clearAllData()">
+                    🗑️ Clear All Data
+                </button>
+                <button class="btn btn-secondary" onclick="checkFirebaseRules()">
+                    ⚙️ Check Firebase Rules
+                </button>
+            </div>
+
+            <div id="statusBox" style="margin-top: 1.5rem;"></div>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin-top: 1rem;">
+            <h3>📋 Firebase Rules (Copy this to Firebase Console):</h3>
+            <pre style="background: var(--gray-100); padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem;">
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        let app, db;
+        
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            log('✅ Firebase initialized successfully');
+            log('📁 Project ID: ' + firebaseConfig.projectId);
+        } catch (error) {
+            log('❌ Firebase init failed: ' + error.message);
+        }
+
+        function log(message) {
+            const box = document.getElementById('testResults');
+            const time = new Date().toLocaleTimeString();
+            box.innerHTML += `<p>[${time}] ${message}</p>`;
+            console.log(message);
+        }
+
+        function showStatus(message, isError = false) {
+            const box = document.getElementById('statusBox');
+            box.innerHTML = `<div class="alert alert-${isError ? 'error' : 'success'} show" style="position: static;">${message}</div>`;
+        }
+
+        async function testConnection() {
+            log('🔄 Testing connection...');
+            
+            try {
+                const testColl = collection(db, '_connection_test');
+                const docRef = await addDoc(testColl, {
+                    test: true,
+                    timestamp: new Date().toISOString()
+                });
+                
+                log('✅ Write successful! Doc ID: ' + docRef.id);
+                
+                await deleteDoc(doc(db, '_connection_test', docRef.id));
+                log('✅ Delete successful!');
+                
+                const snap = await getDocs(testColl);
+                log('✅ Read successful! Collection exists.');
+                
+                showStatus('🎉 Firebase connection is working perfectly!');
+            } catch (error) {
+                log('❌ Error: ' + error.message);
+                
+                if (error.message.includes('Missing or insufficient permissions')) {
+                    showStatus('❌ Firebase Rules not set! Set rules to: allow read, write: if true;', true);
+                } else if (error.message.includes('project does not exist')) {
+                    showStatus('❌ Wrong Firebase project ID or config!', true);
+                } else {
+                    showStatus('❌ Error: ' + error.message, true);
+                }
+            }
+        }
+
+        async function addTestData() {
+            log('🔄 Adding test data...');
+            
+            try {
+                await addDoc(collection(db, 'books'), {
+                    title: 'Test Book',
+                    author: 'Test Author',
+                    isbn: '1234567890',
+                    category: 'Test',
+                    quantity: 1,
+                    createdAt: new Date().toISOString()
+                });
+                log('✅ Test book added!');
+                showStatus('✅ Test data added! Check Firebase Console.');
+            } catch (error) {
+                log('❌ Error: ' + error.message);
+                showStatus('❌ Error: ' + error.message, true);
+            }
+        }
+
+        async function clearAllData() {
+            if (!confirm('Delete ALL data from Firebase?')) return;
+            
+            log('🔄 Clearing all data...');
+            
+            const collections = ['books', 'students', 'issuedBooks', 'users'];
+            
+            for (const collName of collections) {
+                try {
+                    const snap = await getDocs(collection(db, collName));
+                    let count = 0;
+                    for (const docSnap of snap.docs) {
+                        await deleteDoc(doc(db, collName, docSnap.id));
+                        count++;
+                    }
+                    log(`✅ Cleared ${count} docs from '${collName}'`);
+                } catch (error) {
+                    log(`❌ Error clearing '${collName}': ${error.message}`);
+                }
+            }
+            
+            showStatus('🗑️ All data cleared!');
+        }
+
+        function checkFirebaseRules() {
+            showStatus('⚠️ Please check Firebase Console > Firestore > Rules manually.<br>Rules must be:<br><code>allow read, write: if true;</code>', true);
+        }
+
+        log('📡 Page loaded. Click "Test Connection" to verify Firebase.');
+    </script>
+</body>
+</html>

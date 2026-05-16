@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Fines - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="students.html">Students</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+            
+            <div class="dropdown">
+                <div class="dropdown-toggle">👤 <span id="userName">Admin</span></div>
+                <div class="dropdown-menu">
+                    <a href="profile.html">👤 My Profile</a>
+                    <a href="settings.html">⚙️ Settings</a>
+                    <a href="#" id="logoutBtn">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+        
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html">📊 Dashboard</a></li>
+            <li><a href="books.html">📚 Manage Books</a></li>
+            <li><a href="students.html">👥 Manage Students</a></li>
+            <li><a href="issue.html">📖 Issue Books</a></li>
+            <li><a href="issued-books.html">📋 View Issued Books</a></li>
+            <li><a href="fines.html" class="active">💰 Manage Fines</a></li>
+            <li><a href="reports.html">📊 Reports</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+            <li><a href="about.html">ℹ️ About</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>💰 Manage Fines</h1>
+            <button class="btn btn-primary" onclick="openCreateFineModal()">
+                <i class="fas fa-plus"></i> Create Fine
+            </button>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+            <div class="stat-card">
+                <div class="icon red">💰</div>
+                <h3 id="totalFines">$0</h3>
+                <p>Total Fines</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon green">✅</div>
+                <h3 id="paidFines">$0</h3>
+                <p>Paid Fines</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon orange">⏳</div>
+                <h3 id="pendingFines">$0</h3>
+                <p>Pending Fines</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Book</th>
+                        <th>Due Date</th>
+                        <th>Days Overdue</th>
+                        <th>Fine Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="finesTable">
+                    <tr><td colspan="7" class="loading-spinner"><div class="spinner"></div><p>Loading...</p></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="createFineModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>💰 Create Fine</h2>
+                <button class="modal-close" onclick="closeCreateFineModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Student</label>
+                    <select id="fineStudent" required>
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Book</label>
+                    <select id="fineBook" required>
+                        <option value="">Select Book</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Issue Date</label>
+                    <input type="date" id="fineIssueDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="fineDueDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Fine Amount ($)</label>
+                    <input type="number" id="fineAmount" min="0" step="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <input type="text" id="fineReason" placeholder="e.g., Overdue book">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCreateFineModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createFine()">
+                    <i class="fas fa-save"></i> Create Fine
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editFineModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>✏️ Edit Fine</h2>
+                <button class="modal-close" onclick="closeEditFineModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editFineId">
+                <div class="form-group">
+                    <label>Fine Amount ($)</label>
+                    <input type="number" id="editFineAmount" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="editFineStatus">
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="editFineNotes" rows="3" placeholder="Add notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditFineModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateFine()">
+                    <i class="fas fa-save"></i> Update Fine
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        const user = getCurrentUser();
+        if (!user) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('userName').textContent = user.name || 'Admin';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        function showMessage(message, type = 'success') {
+            const msg = document.createElement('div');
+            msg.className = `alert alert-${type} show`;
+            msg.style.cssText = 'position: fixed; top: 100px; right: 20px; z-index: 3000;';
+            msg.textContent = message;
+            document.body.appendChild(msg);
+            setTimeout(() => { msg.remove(); }, 3000);
+        }
+
+        function formatDate(d) {
+            if (!d) return 'N/A';
+            try {
+                if (typeof d === 'string') return new Date(d).toLocaleDateString();
+                if (d.seconds) return new Date(d.seconds * 1000).toLocaleDateString();
+            } catch (e) { return 'N/A'; }
+            return 'N/A';
+        }
+
+        function calculateDaysOverdue(dueDate) {
+            if (!dueDate) return 0;
+            const due = new Date(dueDate);
+            const today = new Date();
+            const diffTime = today - due;
+            const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return days > 0 ? days : 0;
+        }
+
+        async function loadFines() {
+            const finesTable = document.getElementById('finesTable');
+            finesTable.innerHTML = '<tr><td colspan="7" class="loading-spinner"><div class="spinner"></div><p>Loading...</p></td></tr>';
+
+            try {
+                const q = query(collection(db, 'issuedBooks'), orderBy('createdAt', 'desc'));
+                const snapshot = await getDocs(q);
+
+                let totalFines = 0;
+                let paidFines = 0;
+                let pendingFines = 0;
+                let overdueRecords = [];
+
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.fine > 0 || data.status === 'issued') {
+                        const daysOverdue = calculateDaysOverdue(data.dueDate);
+                        
+                        if (data.fine > 0) {
+                            totalFines += data.fine;
+                            if (data.status === 'returned') {
+                                paidFines += data.fine;
+                            } else {
+                                pendingFines += data.fine;
+                            }
+                            overdueRecords.push({ id: docSnap.id, ...data, daysOverdue });
+                        } else if (daysOverdue > 0 && data.status === 'issued') {
+                            const estimatedFine = daysOverdue * 5;
+                            totalFines += estimatedFine;
+                            pendingFines += estimatedFine;
+                            overdueRecords.push({ id: docSnap.id, ...data, daysOverdue, estimatedFine: true });
+                        }
+                    }
+                });
+
+                document.getElementById('totalFines').textContent = '$' + totalFines.toFixed(2);
+                document.getElementById('paidFines').textContent = '$' + paidFines.toFixed(2);
+                document.getElementById('pendingFines').textContent = '$' + pendingFines.toFixed(2);
+
+                if (overdueRecords.length === 0) {
+                    finesTable.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>No fines found. All books are returned on time!</p></div></td></tr>';
+                    return;
+                }
+
+                finesTable.innerHTML = overdueRecords.map(record => {
+                    const statusClass = record.status === 'returned' ? 'badge-success' : 'badge-warning';
+                    const fineDisplay = record.estimatedFine ? `$${(record.daysOverdue * 5).toFixed(2)}*` : `$${record.fine.toFixed(2)}`;
+                    const statusText = record.status === 'returned' ? 'Paid' : 'Pending';
+                    
+                    return `
+                        <tr>
+                            <td><strong>${record.studentName || 'N/A'}</strong></td>
+                            <td>${record.bookTitle || 'N/A'}</td>
+                            <td>${formatDate(record.dueDate)}</td>
+                            <td><strong style="color: ${record.daysOverdue > 0 ? 'var(--danger)' : 'var(--gray-600)'};">${record.daysOverdue} days</strong></td>
+                            <td><strong style="color: var(--danger);">${fineDisplay}</strong></td>
+                            <td><span class="badge ${statusClass}">${statusText}</span></td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm" onclick="openEditFineModal('${record.id}', ${record.fine || 0}, '${record.status}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                ${record.status === 'issued' && record.fine > 0 ? `<button class="btn btn-success btn-sm" onclick="markAsPaid('${record.id}')">💰 Paid</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Error:', error);
+                finesTable.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Error loading fines. Check Firebase rules.</p></div></td></tr>';
+                showMessage('Firebase Error: ' + error.message, 'error');
+            }
+        }
+
+        window.markAsPaid = async function(issueId) {
+            if (!confirm('Mark this fine as paid?')) return;
+            
+            try {
+                await updateDoc(doc(db, 'issuedBooks', issueId), {
+                    fine: 0
+                });
+                showMessage('Fine marked as paid!');
+                loadFines();
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error updating fine: ' + error.message, 'error');
+            }
+        };
+
+        window.openCreateFineModal = async function() {
+            document.getElementById('createFineModal').classList.add('active');
+            
+            const studentSelect = document.getElementById('fineStudent');
+            const bookSelect = document.getElementById('fineBook');
+            studentSelect.innerHTML = '<option value="">Select Student</option>';
+            bookSelect.innerHTML = '<option value="">Select Book</option>';
+            
+            try {
+                const studentsSnap = await getDocs(query(collection(db, 'students'), orderBy('name')));
+                studentsSnap.forEach(docSnap => {
+                    const s = docSnap.data();
+                    studentSelect.innerHTML += `<option value="${docSnap.id}" data-name="${s.name}" data-roll="${s.rollNumber}">${s.name} (${s.rollNumber})</option>`;
+                });
+
+                const booksSnap = await getDocs(query(collection(db, 'books'), orderBy('title')));
+                booksSnap.forEach(docSnap => {
+                    const b = docSnap.data();
+                    bookSelect.innerHTML += `<option value="${docSnap.id}" data-title="${b.title}" data-isbn="${b.isbn}">${b.title} - ${b.author}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading dropdowns:', error);
+            }
+        };
+
+        window.closeCreateFineModal = function() {
+            document.getElementById('createFineModal').classList.remove('active');
+        };
+
+        window.createFine = async function() {
+            const studentSelect = document.getElementById('fineStudent');
+            const bookSelect = document.getElementById('fineBook');
+            const issueDate = document.getElementById('fineIssueDate').value;
+            const dueDate = document.getElementById('fineDueDate').value;
+            const amount = document.getElementById('fineAmount').value;
+            const reason = document.getElementById('fineReason').value;
+
+            if (!studentSelect.value || !bookSelect.value || !issueDate || !dueDate || !amount) {
+                showMessage('Please fill all required fields', 'error');
+                return;
+            }
+
+            const studentOption = studentSelect.options[studentSelect.selectedIndex];
+            const bookOption = bookSelect.options[bookSelect.selectedIndex];
+
+            try {
+                await addDoc(collection(db, 'issuedBooks'), {
+                    studentId: studentSelect.value,
+                    studentName: studentOption.dataset.name,
+                    studentRoll: studentOption.dataset.roll,
+                    bookId: bookSelect.value,
+                    bookTitle: bookOption.dataset.title,
+                    bookIsbn: bookOption.dataset.isbn,
+                    issueDate: new Date(issueDate).toISOString(),
+                    dueDate: new Date(dueDate).toISOString(),
+                    status: 'issued',
+                    fine: parseFloat(amount),
+                    reason: reason || 'Manually created fine',
+                    createdAt: new Date().toISOString()
+                });
+
+                showMessage('Fine created successfully!');
+                closeCreateFineModal();
+                loadFines();
+
+                document.getElementById('fineIssueDate').value = '';
+                document.getElementById('fineDueDate').value = '';
+                document.getElementById('fineAmount').value = '';
+                document.getElementById('fineReason').value = '';
+            } catch (error) {
+                console.error('Error creating fine:', error);
+                showMessage('Error creating fine: ' + error.message, 'error');
+            }
+        };
+
+        window.openEditFineModal = function(id, currentAmount, status) {
+            document.getElementById('editFineModal').classList.add('active');
+            document.getElementById('editFineId').value = id;
+            document.getElementById('editFineAmount').value = currentAmount;
+            document.getElementById('editFineStatus').value = status === 'returned' ? 'paid' : 'pending';
+        };
+
+        window.closeEditFineModal = function() {
+            document.getElementById('editFineModal').classList.remove('active');
+        };
+
+        window.updateFine = async function() {
+            const id = document.getElementById('editFineId').value;
+            const amount = parseFloat(document.getElementById('editFineAmount').value);
+            const status = document.getElementById('editFineStatus').value;
+            const notes = document.getElementById('editFineNotes').value;
+
+            try {
+                await updateDoc(doc(db, 'issuedBooks', id), {
+                    fine: status === 'paid' ? 0 : amount,
+                    status: status === 'paid' ? 'returned' : 'issued',
+                    returnDate: status === 'paid' ? new Date().toISOString() : null,
+                    notes: notes
+                });
+
+                showMessage('Fine updated successfully!');
+                closeEditFineModal();
+                loadFines();
+            } catch (error) {
+                console.error('Error updating fine:', error);
+                showMessage('Error updating fine: ' + error.message, 'error');
+            }
+        };
+
+        loadFines();
+
+        document.getElementById('createFineModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('createFineModal')) {
+                closeCreateFineModal();
+            }
+        });
+
+        document.getElementById('editFineModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('editFineModal')) {
+                closeEditFineModal();
+            }
+        });
+    </script>
+</body>
+</html>

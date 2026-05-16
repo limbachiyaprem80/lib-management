@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Test Data - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        <div class="nav-menu">
+            <a href="index.html" class="btn btn-secondary">🏠 Home</a>
+        </div>
+    </nav>
+
+    <main class="main-content" style="margin-left: 0;">
+        <div class="page-header">
+            <h1>🚀 Setup Test Data</h1>
+        </div>
+
+        <div class="card" style="max-width: 700px;">
+            <div style="background: #fef3c7; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <p style="color: #92400e; font-weight: 600;">⚠️ Pehle Firebase Console mein Rules set karo, warna data save nahi hoga!</p>
+            </div>
+            
+            <h2 style="margin-bottom: 1rem;">📋 Data Jo Create Hoga:</h2>
+            
+            <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--gray-100); border-radius: 8px;">
+                    <span>👤 <strong>Users</strong> - 3 Accounts (1 Admin + 2 Students)</span>
+                    <span class="badge badge-info" id="s1">Pending</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--gray-100); border-radius: 8px;">
+                    <span>📚 <strong>Books</strong> - 10 Books</span>
+                    <span class="badge badge-info" id="s2">Pending</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--gray-100); border-radius: 8px;">
+                    <span>👥 <strong>Students</strong> - 10 Student Records</span>
+                    <span class="badge badge-info" id="s3">Pending</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--gray-100); border-radius: 8px;">
+                    <span>📖 <strong>Issued Books</strong> - 8 Issue Records</span>
+                    <span class="badge badge-info" id="s4">Pending</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%;" id="createBtn" onclick="createAllData()">
+                🚀 Create All Test Data
+            </button>
+
+            <div id="resultBox" style="margin-top: 1.5rem; display: none;">
+                <h3 style="margin-bottom: 0.5rem;">Results:</h3>
+                <pre id="resultText" style="background: var(--gray-100); padding: 1rem; border-radius: 8px; max-height: 300px; overflow-y: auto; font-size: 0.85rem;"></pre>
+            </div>
+        </div>
+
+        <div class="card" style="max-width: 700px; margin-top: 1.5rem;">
+            <h2 style="margin-bottom: 1rem;">🔐 Demo Login Credentials:</h2>
+            
+            <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem;">
+                <strong>👑 Admin:</strong> admin@digitalib.com / admin123
+            </div>
+            <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem;">
+                <strong>👨‍🎓 Student 1:</strong> rahul@student.com / password123
+            </div>
+            <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px;">
+                <strong>👩‍🎓 Student 2:</strong> priya@student.com / password123
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const results = [];
+
+        function updateStatus(id, status, text) {
+            const el = document.getElementById(id);
+            el.className = 'badge badge-' + status;
+            el.textContent = text;
+        }
+
+        function log(text) {
+            console.log(text);
+            results.push(text);
+            document.getElementById('resultText').textContent = results.join('\n');
+        }
+
+        window.createAllData = async function() {
+            const btn = document.getElementById('createBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Creating Data...';
+            
+            document.getElementById('resultBox').style.display = 'block';
+            results.length = 0;
+            
+            try {
+                // 1. Create Users
+                updateStatus('s1', 'warning', 'Creating...');
+                log('📝 Creating Users...');
+                
+                await addDoc(collection(db, 'users'), {
+                    name: 'Admin User',
+                    email: 'admin@digitalib.com',
+                    password: 'admin123',
+                    userType: 'admin',
+                    department: 'Administration',
+                    createdAt: new Date().toISOString()
+                });
+                
+                await addDoc(collection(db, 'users'), {
+                    name: 'Rahul Kumar',
+                    email: 'rahul@student.com',
+                    password: 'password123',
+                    userType: 'student',
+                    department: 'Computer Science',
+                    createdAt: new Date().toISOString()
+                });
+                
+                await addDoc(collection(db, 'users'), {
+                    name: 'Priya Sharma',
+                    email: 'priya@student.com',
+                    password: 'password123',
+                    userType: 'student',
+                    department: 'Electrical',
+                    createdAt: new Date().toISOString()
+                });
+                
+                log('✅ Created 3 users');
+                updateStatus('s1', 'success', 'Done');
+
+                // 2. Create Books
+                updateStatus('s2', 'warning', 'Creating...');
+                log('\n📚 Creating Books...');
+                
+                const books = [
+                    { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '978-0743273565', category: 'Fiction', quantity: 5 },
+                    { title: 'To Kill a Mockingbird', author: 'Harper Lee', isbn: '978-0061120084', category: 'Fiction', quantity: 3 },
+                    { title: '1984', author: 'George Orwell', isbn: '978-0451524935', category: 'Fiction', quantity: 4 },
+                    { title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '978-0553380163', category: 'Science', quantity: 2 },
+                    { title: 'Introduction to Algorithms', author: 'Thomas Cormen', isbn: '978-0262033848', category: 'Technology', quantity: 4 },
+                    { title: 'Clean Code', author: 'Robert C. Martin', isbn: '978-0132350884', category: 'Technology', quantity: 5 },
+                    { title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '978-0062316097', category: 'History', quantity: 4 },
+                    { title: 'Steve Jobs', author: 'Walter Isaacson', isbn: '978-1451648539', category: 'Biography', quantity: 3 },
+                    { title: 'Romeo and Juliet', author: 'William Shakespeare', isbn: '978-0141439644', category: 'Literature', quantity: 6 },
+                    { title: 'The Alchemist', author: 'Paulo Coelho', isbn: '978-0062315007', category: 'Literature', quantity: 5 }
+                ];
+                
+                for (const book of books) {
+                    await addDoc(collection(db, 'books'), {
+                        ...book,
+                        createdAt: new Date().toISOString()
+                    });
+                    log(`✅ ${book.title}`);
+                }
+                updateStatus('s2', 'success', 'Done');
+
+                // 3. Create Students
+                updateStatus('s3', 'warning', 'Creating...');
+                log('\n👥 Creating Students...');
+                
+                const students = [
+                    { name: 'Rahul Kumar', rollNumber: 'CS2024001', email: 'rahul@student.com', department: 'Computer Science' },
+                    { name: 'Priya Sharma', rollNumber: 'CS2024002', email: 'priya@student.com', department: 'Computer Science' },
+                    { name: 'Amit Patel', rollNumber: 'EE2024001', email: 'amit@student.com', department: 'Electrical' },
+                    { name: 'Sneha Gupta', rollNumber: 'ME2024001', email: 'sneha@student.com', department: 'Mechanical' },
+                    { name: 'Vikram Singh', rollNumber: 'CE2024001', email: 'vikram@student.com', department: 'Civil' },
+                    { name: 'Anjali Verma', rollNumber: 'BBA2024001', email: 'anjali@student.com', department: 'Business' },
+                    { name: 'Rajesh Kumar', rollNumber: 'CS2024003', email: 'rajesh@student.com', department: 'Computer Science' },
+                    { name: 'Pooja Reddy', rollNumber: 'EE2024002', email: 'pooja@student.com', department: 'Electrical' },
+                    { name: 'Suresh Nair', rollNumber: 'ME2024002', email: 'suresh@student.com', department: 'Mechanical' },
+                    { name: 'Meera Joshi', rollNumber: 'AR2024001', email: 'meera@student.com', department: 'Arts' }
+                ];
+                
+                for (const student of students) {
+                    await addDoc(collection(db, 'students'), {
+                        ...student,
+                        createdAt: new Date().toISOString()
+                    });
+                    log(`✅ ${student.name} (${student.rollNumber})`);
+                }
+                updateStatus('s3', 'success', 'Done');
+
+                // 4. Create Issued Books
+                updateStatus('s4', 'warning', 'Creating...');
+                log('\n📖 Creating Issued Books...');
+                
+                // First get all students and books to use real IDs
+                const studentsSnap = await getDocs(collection(db, 'students'));
+                const booksSnap = await getDocs(collection(db, 'books'));
+                
+                const students = [];
+                const books = [];
+                studentsSnap.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
+                booksSnap.forEach(doc => books.push({ id: doc.id, ...doc.data() }));
+                
+                const issuedBooks = [
+                    // Issued - not overdue
+                    { studentName: students[0]?.name || 'Rahul Kumar', studentRoll: students[0]?.rollNumber || 'CS2024001', bookTitle: books[4]?.title || 'Introduction to Algorithms', bookIsbn: books[4]?.isbn || '978-0262033848', issueDate: new Date(Date.now() - 5*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() + 9*24*60*60*1000).toISOString(), status: 'issued', fine: 0 },
+                    { studentName: students[1]?.name || 'Priya Sharma', studentRoll: students[1]?.rollNumber || 'CS2024002', bookTitle: books[5]?.title || 'Clean Code', bookIsbn: books[5]?.isbn || '978-0132350884', issueDate: new Date(Date.now() - 7*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() + 7*24*60*60*1000).toISOString(), status: 'issued', fine: 0 },
+                    { studentName: students[2]?.name || 'Amit Patel', studentRoll: students[2]?.rollNumber || 'EE2024001', bookTitle: books[3]?.title || 'A Brief History of Time', bookIsbn: books[3]?.isbn || '978-0553380163', issueDate: new Date(Date.now() - 3*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() + 11*24*60*60*1000).toISOString(), status: 'issued', fine: 0 },
+                    { studentName: students[3]?.name || 'Sneha Gupta', studentRoll: students[3]?.rollNumber || 'ME2024001', bookTitle: books[6]?.title || 'Sapiens', bookIsbn: books[6]?.isbn || '978-0062316097', issueDate: new Date(Date.now() - 2*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() + 12*24*60*60*1000).toISOString(), status: 'issued', fine: 0 },
+                    // Issued - overdue with fines
+                    { studentName: students[4]?.name || 'Vikram Singh', studentRoll: students[4]?.rollNumber || 'CE2024001', bookTitle: books[2]?.title || '1984', bookIsbn: books[2]?.isbn || '978-0451524935', issueDate: new Date(Date.now() - 20*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() - 6*24*60*60*1000).toISOString(), status: 'issued', fine: 30 },
+                    { studentName: students[5]?.name || 'Anjali Verma', studentRoll: students[5]?.rollNumber || 'BBA2024001', bookTitle: books[0]?.title || 'The Great Gatsby', bookIsbn: books[0]?.isbn || '978-0743273565', issueDate: new Date(Date.now() - 15*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(), status: 'issued', fine: 5 },
+                    // Returned - fine paid
+                    { studentName: students[6]?.name || 'Rajesh Kumar', studentRoll: students[6]?.rollNumber || 'CS2024003', bookTitle: books[1]?.title || 'To Kill a Mockingbird', bookIsbn: books[1]?.isbn || '978-0061120084', issueDate: new Date(Date.now() - 30*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() - 16*24*60*60*1000).toISOString(), returnDate: new Date(Date.now() - 10*24*60*60*1000).toISOString(), status: 'returned', fine: 80 },
+                    { studentName: students[7]?.name || 'Pooja Reddy', studentRoll: students[7]?.rollNumber || 'EE2024002', bookTitle: books[8]?.title || 'Romeo and Juliet', bookIsbn: books[8]?.isbn || '978-0141439644', issueDate: new Date(Date.now() - 25*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() - 11*24*60*60*1000).toISOString(), returnDate: new Date(Date.now() - 5*24*60*60*1000).toISOString(), status: 'returned', fine: 30 },
+                    // Returned - no fine
+                    { studentName: students[8]?.name || 'Suresh Nair', studentRoll: students[8]?.rollNumber || 'ME2024002', bookTitle: books[7]?.title || 'Steve Jobs', bookIsbn: books[7]?.isbn || '978-1451648539', issueDate: new Date(Date.now() - 35*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() - 21*24*60*60*1000).toISOString(), returnDate: new Date(Date.now() - 18*24*60*60*1000).toISOString(), status: 'returned', fine: 0 },
+                    { studentName: students[9]?.name || 'Meera Joshi', studentRoll: students[9]?.rollNumber || 'AR2024001', bookTitle: books[9]?.title || 'The Alchemist', bookIsbn: books[9]?.isbn || '978-0062315007', issueDate: new Date(Date.now() - 40*24*60*60*1000).toISOString(), dueDate: new Date(Date.now() - 26*24*60*60*1000).toISOString(), returnDate: new Date(Date.now() - 20*24*60*60*1000).toISOString(), status: 'returned', fine: 0 }
+                ];
+                
+                for (const issued of issuedBooks) {
+                    await addDoc(collection(db, 'issuedBooks'), {
+                        ...issued,
+                        createdAt: new Date().toISOString()
+                    });
+                    log(`✅ "${issued.bookTitle}" → ${issued.studentName} (${issued.status})`);
+                }
+                updateStatus('s4', 'success', 'Done');
+
+                log('\n🎉 ALL DATA CREATED SUCCESSFULLY!');
+                log('✅ 3 Users | 10 Books | 10 Students | 8 Issued Books');
+                log('\n📝 Now login and check the dashboard!');
+                
+                btn.innerHTML = '✅ Data Created Successfully!';
+                
+            } catch (error) {
+                log('\n❌ ERROR: ' + error.message);
+                btn.innerHTML = '❌ Error - Retry';
+                btn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="students.html">Students</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+            
+            <div class="dropdown">
+                <div class="dropdown-toggle">
+                    👤 <span id="userName">Admin</span>
+                </div>
+                <div class="dropdown-menu">
+                    <a href="profile.html">👤 My Profile</a>
+                    <a href="settings.html">⚙️ Settings</a>
+                    <a href="#" id="logoutBtn">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+        
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html" class="active">📊 Dashboard</a></li>
+            <li><a href="books.html">📚 Manage Books</a></li>
+            <li><a href="students.html">👥 Manage Students</a></li>
+            <li><a href="issue.html">📖 Issue Books</a></li>
+            <li><a href="issued-books.html">📋 View Issued Books</a></li>
+            <li><a href="fines.html">💰 Manage Fines</a></li>
+            <li><a href="reports.html">📊 Reports</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+            <li><a href="about.html">ℹ️ About</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📊 Dashboard</h1>
+            <button class="btn btn-secondary" id="refreshBtn">🔄 Refresh</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon blue">📚</div>
+                <h3 id="totalBooks">0</h3>
+                <p>Total Books</p>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon orange">📖</div>
+                <h3 id="issuedBooks">0</h3>
+                <p>Issued Books</p>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon green">✅</div>
+                <h3 id="returnedBooks">0</h3>
+                <p>Returned Books</p>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon red">💰</div>
+                <h3 id="pendingFines">$0</h3>
+                <p>Total Fines</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">📋 Recent Activity</h3>
+            <div class="activity-list" id="activityList">
+                <p style="color: var(--gray-400); text-align: center; padding: 2rem;">Loading activity...</p>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        const user = getCurrentUser();
+        if (!user) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('userName').textContent = user.name || 'Admin';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+
+        async function loadDashboardStats() {
+            try {
+                const booksSnap = await getDocs(collection(db, 'books'));
+                const issuedSnap = await getDocs(query(collection(db, 'issuedBooks'), where('status', '==', 'issued')));
+                const returnedSnap = await getDocs(query(collection(db, 'issuedBooks'), where('status', '==', 'returned')));
+
+                let totalFines = 0;
+                const issuedAll = await getDocs(collection(db, 'issuedBooks'));
+                issuedAll.forEach(doc => {
+                    const data = doc.data();
+                    if (data.fine) totalFines += data.fine;
+                });
+
+                document.getElementById('totalBooks').textContent = booksSnap.size;
+                document.getElementById('issuedBooks').textContent = issuedSnap.size;
+                document.getElementById('returnedBooks').textContent = returnedSnap.size;
+                document.getElementById('pendingFines').textContent = '$' + totalFines.toFixed(2);
+
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadRecentActivity() {
+            const activityList = document.getElementById('activityList');
+            
+            try {
+                const q = query(collection(db, 'issuedBooks'), orderBy('createdAt', 'desc'));
+                const snapshot = await getDocs(q);
+
+                if (snapshot.empty) {
+                    activityList.innerHTML = '<p style="color: var(--gray-400); text-align: center; padding: 2rem;">No recent activity</p>';
+                    return;
+                }
+
+                const activities = [];
+                snapshot.forEach(doc => {
+                    activities.push({ id: doc.id, ...doc.data() });
+                });
+
+                activityList.innerHTML = activities.slice(0, 10).map(activity => {
+                    let date = 'N/A';
+                    try {
+                        if (activity.createdAt) {
+                            if (typeof activity.createdAt === 'string') {
+                                date = new Date(activity.createdAt).toLocaleDateString();
+                            } else if (activity.createdAt.seconds) {
+                                date = new Date(activity.createdAt.seconds * 1000).toLocaleDateString();
+                            }
+                        }
+                    } catch (e) {
+                        date = 'N/A';
+                    }
+                    
+                    const statusClass = activity.status === 'returned' ? 'badge-success' : 'badge-warning';
+                    const icon = activity.status === 'returned' ? '✅' : '📖';
+                    
+                    return `
+                        <div class="activity-item">
+                            <div class="activity-icon">${icon}</div>
+                            <div class="activity-content">
+                                <h4>${activity.status === 'returned' ? 'Returned' : 'Issued'}: ${activity.bookTitle || 'N/A'}</h4>
+                                <p>Student: ${activity.studentName || 'N/A'} - ${date}</p>
+                            </div>
+                            <span class="badge ${statusClass}">${activity.status}</span>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Error loading activity:', error);
+                activityList.innerHTML = '<p style="color: var(--gray-400); text-align: center; padding: 2rem;">Error loading activity</p>';
+            }
+        }
+
+        function loadAll() {
+            loadDashboardStats();
+            loadRecentActivity();
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadAll);
+
+        loadAll();
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!-- <!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DigitalLib - Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+            </ul>
+            
+            <div class="dropdown">
+                <div class="dropdown-toggle">📋 Menu</div>
+                <div class="dropdown-menu">
+                    <a href="dashboard.html">📊 Dashboard</a>
+                    <a href="books.html">📚 Manage Books</a>
+                    <a href="students.html">👥 Manage Students</a>
+                    <a href="issue.html">📖 Issue Books</a>
+                    <a href="reports.html">📊 Reports</a>
+                    <a href="about.html">ℹ️ About</a>
+                </div>
+            </div>
+            
+            <a href="login.html" class="btn btn-primary">🔑 Login</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find Your Next Great Read</h1>
+            <p>Discover, manage, and enjoy your library experience with our modern digital library management system</p>
+            
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search books by title, author, or ISBN...">
+                <button id="searchBtn">🔍 Search</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <i class="fas fa-book-reader"></i>
+            <h3>Issue Books</h3>
+            <p>Streamline the book issuing process with our digital tracking system. Issue books to students with just a few clicks.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="fas fa-database"></i>
+            <h3>Digital Records</h3>
+            <p>Maintain comprehensive digital records of all books, students, and transactions. Never lose a record again.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="fas fa-tablet-alt"></i>
+            <h3>E-Resources</h3>
+            <p>Access digital resources, e-books, and online materials. Modern library management for the digital age.</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2024 DigitalLib - Library Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const searchQuery = document.getElementById('searchInput').value.trim();
+            if (searchQuery) {
+                window.location.href = 'login.html';
+            } else {
+                alert('Please enter a search term!');
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DigitalLib - Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+            </ul>
+            
+            <div class="dropdown">
+                <div class="dropdown-toggle">📋 Menu</div>
+                <div class="dropdown-menu">
+                    <a href="dashboard.html">📊 Dashboard</a>
+                    <a href="books.html">📚 Manage Books</a>
+                    <a href="students.html">👥 Manage Students</a>
+                    <a href="issue.html">📖 Issue Books</a>
+                    <a href="reports.html">📊 Reports</a>
+                    <a href="about.html">ℹ️ About</a>
+                </div>
+            </div>
+            
+            <!---✅ Added Message Icon -->
+            <a href="message.html" style="margin-right:15px; font-size:18px; color:#333; text-decoration:none;">
+                <i class="fas fa-comment"></i>
+            </a>
+
+            <a href="login.html" class="btn btn-primary">🔑 Login</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find Your Next Great Read</h1>
+            <p>Discover, manage, and enjoy your library experience with our modern digital library management system</p>
+            
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search books by title, author, or ISBN...">
+                <button id="searchBtn">🔍 Search</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <i class="fas fa-book-reader"></i>
+            <h3>Issue Books</h3>
+            <p>Streamline the book issuing process with our digital tracking system. Issue books to students with just a few clicks.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="fas fa-database"></i>
+            <h3>Digital Records</h3>
+            <p>Maintain comprehensive digital records of all books, students, and transactions. Never lose a record again.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="fas fa-tablet-alt"></i>
+            <h3>E-Resources</h3>
+            <p>Access digital resources, e-books, and online materials. Modern library management for the digital age.</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2024 DigitalLib - Library Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const searchQuery = document.getElementById('searchInput').value.trim();
+            if (searchQuery) {
+                window.location.href = 'login.html';
+            } else {
+                alert('Please enter a search term!');
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

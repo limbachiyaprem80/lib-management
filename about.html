@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-book-open"></i> DigitalLib</div>
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            </ul>
+            <div class="dropdown">
+                <div class="dropdown-toggle"><i class="fas fa-user-circle"></i> <span id="userName">Admin</span></div>
+                <div class="dropdown-menu">
+                    <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+        <button class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="books.html"><i class="fas fa-book"></i> Manage Books</a></li>
+            <li><a href="students.html"><i class="fas fa-user-graduate"></i> Manage Students</a></li>
+            <li><a href="issue.html"><i class="fas fa-book-reader"></i> Issue Books</a></li>
+            <li><a href="issued-books.html"><i class="fas fa-list"></i> View Issued Books</a></li>
+            <li><a href="fines.html"><i class="fas fa-dollar-sign"></i> Manage Fines</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="about.html" class="active"><i class="fas fa-info-circle"></i> About</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>ℹ️ About DigitalLib</h1>
+        </div>
+
+        <div class="card" style="max-width: 900px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <div style="font-size: 5rem; background: var(--bg-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">DigitalLib</h1>
+                <p style="font-size: 1.2rem; color: var(--text-secondary);">Library Management System</p>
+                <p style="color: var(--text-muted);">Version 1.0.0</p>
+            </div>
+
+            <div style="margin: 3rem 0;">
+                <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-star"></i> Features</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <i class="fas fa-book" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4>Book Management</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Add, edit, delete, and search books with ease</p>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <i class="fas fa-user-graduate" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4>Student Management</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Manage student records and track activity</p>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <i class="fas fa-exchange-alt" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4>Issue & Return</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Track book issuance and returns automatically</p>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <i class="fas fa-dollar-sign" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4>Fine Management</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Automatic fine calculation for overdue books</p>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <i class="fas fa-chart-bar" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4>Reports & Analytics</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Generate reports and export to CSV/PDF</p>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <i class="fas fa-palette" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4>Modern UI</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Beautiful glassmorphism design with dark/light themes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin: 3rem 0;">
+                <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-code"></i> Technology Stack</h2>
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                    <span class="badge badge-info">HTML5</span>
+                    <span class="badge badge-info">CSS3</span>
+                    <span class="badge badge-info">JavaScript</span>
+                    <span class="badge badge-info">Firebase</span>
+                    <span class="badge badge-info">Firestore</span>
+                    <span class="badge badge-info">Chart.js</span>
+                </div>
+            </div>
+
+            <div style="margin: 3rem 0; text-align: center;">
+                <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-envelope"></i> Contact</h2>
+                <p><i class="fas fa-envelope"></i> support@digitalib.com</p>
+                <p><i class="fas fa-globe"></i> www.digitalib.com</p>
+                <p><i class="fas fa-phone"></i> +1 234 567 890</p>
+            </div>
+
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--glass-border); text-align: center; color: var(--text-muted);">
+                <p>&copy; 2024 DigitalLib. All rights reserved.</p>
+                <p>Built with <i class="fas fa-heart" style="color: var(--danger);"></i> using modern web technologies</p>
+            </div>
+        </div>
+    </main>
+
+    <button class="theme-toggle" id="themeToggle"><span>🌓</span></button>
+
+    <script type="module">
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+        
+        const user = getCurrentUser();
+        if (!user) window.location.href = 'login.html';
+        else document.getElementById('userName').textContent = user.name || 'User';
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); firebaseLogout(); });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').querySelector('i').className = savedTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeToggle').querySelector('i').className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        initTheme();
+    </script>
+</body>
+</html>

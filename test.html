@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Test - DigitalLib</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: #1a1a2e; 
+            color: #fff;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: #667eea; margin-bottom: 20px; }
+        .test-box { 
+            background: #16213e; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin-bottom: 15px;
+        }
+        .success { border-left: 4px solid #10b981; }
+        .error { border-left: 4px solid #ef4444; }
+        .pending { border-left: 4px solid #f59e0b; }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover { background: #5568d3; }
+        pre { 
+            background: #0f0f23; 
+            padding: 15px; 
+            border-radius: 8px; 
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #1a1a2e;
+            color: #fff;
+        }
+        label { color: #aaa; font-size: 14px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Firebase Connection Test</h1>
+        
+        <div class="test-box pending" id="test1">
+            <h3>1. Firebase SDK Loading</h3>
+            <p id="test1-result">Testing...</p>
+        </div>
+        
+        <div class="test-box pending" id="test2">
+            <h3>2. Firestore Connection</h3>
+            <p id="test2-result">Testing...</p>
+        </div>
+        
+        <div class="test-box pending" id="test3">
+            <h3>3. Firestore Rules (Write Permission)</h3>
+            <p id="test3-result">Testing...</p>
+        </div>
+
+        <hr style="border-color: #333; margin: 30px 0;">
+
+        <h2 style="color: #667eea;">Quick Register Test</h2>
+        <p style="color: #888; margin-bottom: 15px;">Is form se test karo ki registration work kar rahi hai ya nahi</p>
+        
+        <div class="test-box">
+            <label>Full Name</label>
+            <input type="text" id="testName" placeholder="Enter name" value="Test Student">
+            
+            <label>Email</label>
+            <input type="email" id="testEmail" placeholder="Enter email" value="student@test.com">
+            
+            <label>Password</label>
+            <input type="password" id="testPassword" placeholder="Password" value="123456">
+            
+            <label>User Type</label>
+            <select id="testUserType">
+                <option value="student" selected>Student</option>
+                <option value="admin">Admin</option>
+            </select>
+            
+            <button onclick="testRegister()" id="regBtn">Register Test User</button>
+        </div>
+
+        <div id="result" class="hidden" style="margin-top: 20px;">
+            <h3>Result:</h3>
+            <pre id="resultData"></pre>
+        </div>
+    </div>
+
+    <script type="module">
+        // Test 1: Check Firebase SDK
+        try {
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
+            const { getFirestore, collection, addDoc, getDocs, query, where } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+            
+            document.getElementById('test1').classList.remove('pending');
+            document.getElementById('test1').classList.add('success');
+            document.getElementById('test1-result').innerHTML = '✅ Firebase SDK loaded successfully!';
+            
+            // Firebase Config
+            const firebaseConfig = {
+                apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+                authDomain: "tr-lib.firebaseapp.com",
+                projectId: "tr-lib",
+                storageBucket: "tr-lib.firebasestorage.app",
+                messagingSenderId: "757818479656",
+                appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+            };
+            
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            
+            // Test 2: Firestore Connection
+            try {
+                const testCol = collection(db, 'testConnection');
+                document.getElementById('test2').classList.remove('pending');
+                document.getElementById('test2').classList.add('success');
+                document.getElementById('test2-result').innerHTML = '✅ Firestore connected successfully!';
+            } catch (e) {
+                document.getElementById('test2').classList.remove('pending');
+                document.getElementById('test2').classList.add('error');
+                document.getElementById('test2-result').innerHTML = '❌ Firestore error: ' + e.message;
+            }
+            
+            // Test 3: Write Permission Test
+            try {
+                const docRef = await addDoc(collection(db, 'testConnection'), {
+                    test: 'Connection Test',
+                    timestamp: new Date().toISOString()
+                });
+                
+                document.getElementById('test3').classList.remove('pending');
+                document.getElementById('test3').classList.add('success');
+                document.getElementById('test3-result').innerHTML = '✅ Write permission OK! Document ID: ' + docRef.id;
+                
+                // Make register function available globally
+                window.doRegister = async function(name, email, password, userType) {
+                    try {
+                        const usersRef = collection(db, 'users');
+                        const q = query(usersRef, where('email', '==', email));
+                        const snapshot = await getDocs(q);
+                        
+                        if (!snapshot.empty) {
+                            return { success: false, error: 'Email already exists!' };
+                        }
+                        
+                        const newDocRef = await addDoc(collection(db, 'users'), {
+                            name: name,
+                            email: email,
+                            password: password,
+                            userType: userType,
+                            createdAt: new Date().toISOString()
+                        });
+                        
+                        return { success: true, id: newDocRef.id };
+                    } catch (error) {
+                        return { success: false, error: error.message };
+                    }
+                };
+                
+            } catch (e) {
+                document.getElementById('test3').classList.remove('pending');
+                document.getElementById('test3').classList.add('error');
+                document.getElementById('test3-result').innerHTML = '❌ Write failed: ' + e.message;
+            }
+            
+        } catch (error) {
+            document.getElementById('test1').classList.remove('pending');
+            document.getElementById('test1').classList.add('error');
+            document.getElementById('test1-result').innerHTML = '❌ Error: ' + error.message;
+            console.error('Firebase Error:', error);
+        }
+    </script>
+    
+    <script>
+        async function testRegister() {
+            const name = document.getElementById('testName').value;
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            const userType = document.getElementById('testUserType').value;
+            const btn = document.getElementById('regBtn');
+            const resultDiv = document.getElementById('result');
+            const resultData = document.getElementById('resultData');
+            
+            btn.innerHTML = '⏳ Registering...';
+            btn.disabled = true;
+            
+            if (typeof window.doRegister === 'function') {
+                try {
+                    const result = await window.doRegister(name, email, password, userType);
+                    
+                    resultDiv.classList.remove('hidden');
+                    
+                    if (result.success) {
+                        resultData.innerHTML = '✅ SUCCESS!\n\nUser ID: ' + result.id + '\nName: ' + name + '\nEmail: ' + email + '\nUserType: ' + userType + '\n\n✅ Now go to login page and login with these credentials!';
+                        resultData.style.color = '#10b981';
+                        btn.innerHTML = '✅ Success!';
+                    } else {
+                        resultData.innerHTML = '❌ ERROR:\n\n' + result.error;
+                        resultData.style.color = '#ef4444';
+                        btn.innerHTML = '❌ Error - Retry';
+                    }
+                } catch (e) {
+                    resultData.innerHTML = '❌ EXCEPTION:\n\n' + e.message;
+                    resultData.style.color = '#ef4444';
+                    btn.innerHTML = '❌ Error';
+                }
+            } else {
+                resultData.innerHTML = '❌ Firebase not loaded! Check tests above.';
+                resultData.style.color = '#ef4444';
+            }
+            
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>

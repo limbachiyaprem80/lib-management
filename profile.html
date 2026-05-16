@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-book-open"></i> DigitalLib</div>
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            </ul>
+            <div class="dropdown">
+                <div class="dropdown-toggle"><i class="fas fa-user-circle"></i> <span id="userName">User</span></div>
+                <div class="dropdown-menu">
+                    <a href="profile.html" class="active"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+        <button class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="books.html"><i class="fas fa-book"></i> Manage Books</a></li>
+            <li><a href="students.html"><i class="fas fa-user-graduate"></i> Manage Students</a></li>
+            <li><a href="issue.html"><i class="fas fa-book-reader"></i> Issue Books</a></li>
+            <li><a href="issued-books.html"><i class="fas fa-list"></i> View Issued Books</a></li>
+            <li><a href="fines.html"><i class="fas fa-dollar-sign"></i> Manage Fines</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>👤 My Profile</h1>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <div style="width: 120px; height: 120px; border-radius: 50%; background: var(--bg-gradient); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 3rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 id="profileName">User Name</h2>
+                <p id="profileEmail" style="color: var(--text-secondary);">user@email.com</p>
+                <span class="badge badge-info" id="profileType">Admin</span>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-history"></i> My Activity</h3>
+                <div id="activityList">
+                    <p style="color: var(--text-muted);">Loading activity...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <button class="theme-toggle" id="themeToggle"><span>🌓</span></button>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+        
+        const user = getCurrentUser();
+        if (!user) window.location.href = 'login.html';
+        else {
+            document.getElementById('userName').textContent = user.name || 'User';
+            document.getElementById('profileName').textContent = user.name || 'User';
+            document.getElementById('profileEmail').textContent = user.email || '';
+            document.getElementById('profileType').textContent = capitalize(user.userType || 'User');
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); firebaseLogout(); });
+
+        function capitalize(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').querySelector('i').className = savedTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeToggle').querySelector('i').className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        async function loadActivity() {
+            const activityList = document.getElementById('activityList');
+            try {
+                const q = query(collection(db, 'issuedBooks'), where('studentId', '==', user.id), orderBy('createdAt', 'desc'));
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    activityList.innerHTML = '<p style="color: var(--text-muted);">No recent activity</p>';
+                    return;
+                }
+
+                let records = [];
+                snapshot.forEach(doc => records.push({ id: doc.id, ...doc.data() }));
+
+                activityList.innerHTML = records.slice(0, 5).map(r => `
+                    <div class="activity-item">
+                        <div class="activity-icon"><i class="fas fa-book"></i></div>
+                        <div class="activity-content">
+                            <h4>${r.status === 'returned' ? 'Returned' : 'Borrowed'} "${r.bookTitle}"</h4>
+                            <p>${r.issueDate ? new Date(r.issueDate.seconds * 1000).toLocaleDateString() : 'N/A'}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                activityList.innerHTML = '<p style="color: var(--danger);">Error loading activity</p>';
+            }
+        }
+
+        initTheme();
+        loadActivity();
+    </script>
+</body>
+</html>

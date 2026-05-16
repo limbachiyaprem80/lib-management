@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">📚 DigitalLib</a>
+        
+        <div class="nav-menu">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="students.html">Students</a></li>
+                <li><a href="reports.html" class="active">Reports</a></li>
+            </ul>
+            
+            <div class="dropdown">
+                <div class="dropdown-toggle">👤 <span id="userName">Admin</span></div>
+                <div class="dropdown-menu">
+                    <a href="profile.html">👤 My Profile</a>
+                    <a href="settings.html">⚙️ Settings</a>
+                    <a href="#" id="logoutBtn">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+        
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html">📊 Dashboard</a></li>
+            <li><a href="books.html">📚 Manage Books</a></li>
+            <li><a href="students.html">👥 Manage Students</a></li>
+            <li><a href="issue.html">📖 Issue Books</a></li>
+            <li><a href="issued-books.html">📋 View Issued Books</a></li>
+            <li><a href="fines.html">💰 Manage Fines</a></li>
+            <li><a href="reports.html" class="active">📊 Reports</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+            <li><a href="about.html">ℹ️ About</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📊 Library Reports</h1>
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="exportCSV()">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </button>
+                <button class="btn btn-secondary" onclick="exportPDF()">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary" onclick="generateReport()">
+                    <i class="fas fa-filter"></i> Generate Report
+                </button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h3><i class="fas fa-filter"></i> Filter Options</h3>
+            <div class="filters" style="margin-top: 1rem;">
+                <div class="filter-group">
+                    <label>Student:</label>
+                    <select id="filterStudent">
+                        <option value="">All Students</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Book:</label>
+                    <select id="filterBook">
+                        <option value="">All Books</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="filterStatus">
+                        <option value="">All Status</option>
+                        <option value="issued">Issued</option>
+                        <option value="returned">Returned</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filters" style="margin-top: 1rem;">
+                <div class="filter-group">
+                    <label>From Date:</label>
+                    <input type="date" id="filterFromDate">
+                </div>
+                <div class="filter-group">
+                    <label>To Date:</label>
+                    <input type="date" id="filterToDate">
+                </div>
+                <div class="filter-group">
+                    <label>Min Fine ($):</label>
+                    <input type="number" id="filterMinFine" min="0" step="1" value="0" style="width: 80px;">
+                </div>
+                <button class="btn btn-primary" onclick="generateReport()" style="margin-top: auto;">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()" style="margin-top: auto;">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+            <div class="stat-card">
+                <div class="icon blue"><i class="fas fa-list"></i></div>
+                <h3 id="statTotal">0</h3>
+                <p>Total Records</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon green"><i class="fas fa-check-circle"></i></div>
+                <h3 id="statReturned">0</h3>
+                <p>Returned</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon orange"><i class="fas fa-clock"></i></div>
+                <h3 id="statIssued">0</h3>
+                <p>Issued</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon red"><i class="fas fa-dollar-sign"></i></div>
+                <h3 id="statFines">$0</h3>
+                <p>Total Fines</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>ISBN</th>
+                        <th>Student Name</th>
+                        <th>Roll No</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Days</th>
+                        <th>Fine</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="reportsTable">
+                    <tr><td colspan="10" class="loading-spinner"><div class="spinner"></div><p>Click "Generate Report" to load data</p></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="messageBox" style="margin-top: 1rem;"></div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let allData = [];
+        let unsubscribe = null;
+
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function logout() {
+            if (unsubscribe) unsubscribe();
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function showMessage(message, type = 'success') {
+            const box = document.getElementById('messageBox');
+            box.innerHTML = `<div class="alert alert-${type} show" style="position: static;">${message}</div>`;
+            setTimeout(() => { box.innerHTML = ''; }, 4000);
+        }
+
+        function parseDate(d) {
+            if (!d) return null;
+            if (typeof d === 'string') return new Date(d);
+            if (d.seconds) return new Date(d.seconds * 1000);
+            return null;
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            const parsed = parseDate(d);
+            return parsed ? parsed.toLocaleDateString() : '-';
+        }
+
+        function calculateDays(issueDate, dueDate, returnDate, status) {
+            const due = parseDate(dueDate);
+            const today = new Date();
+            if (!due) return '-';
+            
+            if (status === 'returned') {
+                const ret = parseDate(returnDate);
+                if (!ret) return '-';
+                const diff = Math.ceil((ret - due) / (1000 * 60 * 60 * 24));
+                return diff > 0 ? `+${diff} days` : `${diff} days`;
+            } else {
+                const diff = Math.ceil((today - due) / (1000 * 60 * 60 * 24));
+                return diff > 0 ? `<span style="color: var(--danger); font-weight: bold;">${diff} days overdue</span>` : `<span style="color: var(--success);">${Math.abs(diff)} days left</span>`;
+            }
+        }
+
+        const user = getCurrentUser();
+        if (!user) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('userName').textContent = user.name || 'Admin';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        async function loadFilters() {
+            try {
+                const studentsSnap = await getDocs(query(collection(db, 'students'), orderBy('name')));
+                const studentSelect = document.getElementById('filterStudent');
+                studentsSnap.forEach(doc => {
+                    const s = doc.data();
+                    studentSelect.innerHTML += `<option value="${s.name}">${s.name} (${s.rollNumber})</option>`;
+                });
+
+                const booksSnap = await getDocs(query(collection(db, 'books'), orderBy('title')));
+                const bookSelect = document.getElementById('filterBook');
+                booksSnap.forEach(doc => {
+                    const b = doc.data();
+                    bookSelect.innerHTML += `<option value="${b.title}">${b.title}</option>`;
+                });
+
+                const today = new Date();
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(today.getDate() - 30);
+                
+                document.getElementById('filterToDate').value = today.toISOString().split('T')[0];
+                document.getElementById('filterFromDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+
+            } catch (error) {
+                console.error('Error loading filters:', error);
+            }
+        }
+
+        function renderTable(data) {
+            const reportsTable = document.getElementById('reportsTable');
+            
+            if (data.length === 0) {
+                reportsTable.innerHTML = `
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h3>No Records Found</h3>
+                                <p>No issued books data yet. Issue a book to see it here!</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                updateStats([]);
+                return;
+            }
+
+            reportsTable.innerHTML = data.map(record => {
+                const statusClass = record.status === 'returned' ? 'badge-success' : 'badge-warning';
+                const fine = record.fine || 0;
+                
+                return `
+                    <tr>
+                        <td><strong>${record.bookTitle || '-'}</strong></td>
+                        <td>${record.bookIsbn || '-'}</td>
+                        <td>${record.studentName || '-'}</td>
+                        <td>${record.studentRoll || '-'}</td>
+                        <td>${formatDate(record.issueDate)}</td>
+                        <td>${formatDate(record.dueDate)}</td>
+                        <td>${record.status === 'returned' ? formatDate(record.returnDate) : '-'}</td>
+                        <td>${calculateDays(record.issueDate, record.dueDate, record.returnDate, record.status)}</td>
+                        <td><strong style="color: ${fine > 0 ? 'var(--danger)' : 'var(--gray-500)'};">$${fine.toFixed(2)}</strong></td>
+                        <td><span class="badge ${statusClass}">${record.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateStats(data);
+        }
+
+        function applyFiltersAndRender() {
+            let filtered = [...allData];
+
+            const studentFilter = document.getElementById('filterStudent').value;
+            if (studentFilter) {
+                filtered = filtered.filter(r => r.studentName === studentFilter);
+            }
+
+            const bookFilter = document.getElementById('filterBook').value;
+            if (bookFilter) {
+                filtered = filtered.filter(r => r.bookTitle === bookFilter);
+            }
+
+            const statusFilter = document.getElementById('filterStatus').value;
+            if (statusFilter) {
+                filtered = filtered.filter(r => r.status === statusFilter);
+            }
+
+            const fromDate = document.getElementById('filterFromDate').value;
+            const toDate = document.getElementById('filterToDate').value;
+
+            if (fromDate) {
+                const from = new Date(fromDate);
+                filtered = filtered.filter(r => {
+                    const d = parseDate(r.issueDate);
+                    return d && d >= from;
+                });
+            }
+
+            if (toDate) {
+                const to = new Date(toDate);
+                to.setHours(23, 59, 59);
+                filtered = filtered.filter(r => {
+                    const d = parseDate(r.issueDate);
+                    return d && d <= to;
+                });
+            }
+
+            const minFine = parseFloat(document.getElementById('filterMinFine').value) || 0;
+            if (minFine > 0) {
+                filtered = filtered.filter(r => (r.fine || 0) >= minFine);
+            }
+
+            renderTable(filtered);
+        }
+
+        // REAL-TIME LISTENER - Auto updates when data changes
+        function startRealtimeListener() {
+            const q = query(collection(db, 'issuedBooks'), orderBy('createdAt', 'desc'));
+            
+            unsubscribe = onSnapshot(q, (snapshot) => {
+                allData = [];
+                snapshot.forEach(doc => {
+                    allData.push({ id: doc.id, ...doc.data() });
+                });
+                
+                applyFiltersAndRender();
+                
+                if (snapshot.size > 0) {
+                    showMessage(`📊 ${snapshot.size} records loaded - Auto updating!`);
+                }
+            }, (error) => {
+                console.error('Real-time error:', error);
+                showMessage('Real-time connection lost. Click Generate to refresh.', 'error');
+            });
+        }
+
+        window.generateReport = function() {
+            applyFiltersAndRender();
+            showMessage(`Found ${allData.length} records!`);
+        };
+
+        function updateStats(data) {
+            let returned = 0, issued = 0, totalFines = 0;
+            
+            data.forEach(r => {
+                if (r.status === 'returned') returned++;
+                else if (r.status === 'issued') issued++;
+                totalFines += r.fine || 0;
+            });
+
+            document.getElementById('statTotal').textContent = data.length;
+            document.getElementById('statReturned').textContent = returned;
+            document.getElementById('statIssued').textContent = issued;
+            document.getElementById('statFines').textContent = '$' + totalFines.toFixed(2);
+        }
+
+        window.resetFilters = function() {
+            document.getElementById('filterStudent').value = '';
+            document.getElementById('filterBook').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterMinFine').value = '0';
+            
+            const today = new Date();
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+            document.getElementById('filterToDate').value = today.toISOString().split('T')[0];
+            document.getElementById('filterFromDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+            
+            applyFiltersAndRender();
+        };
+
+        window.exportCSV = function() {
+            if (allData.length === 0) {
+                showMessage('No data to export!', 'error');
+                return;
+            }
+
+            let csv = 'Book Title,ISBN,Student Name,Roll No,Issue Date,Due Date,Return Date,Fine,Status\n';
+            
+            allData.forEach(r => {
+                csv += `"${r.bookTitle || ''}","${r.bookIsbn || ''}","${r.studentName || ''}","${r.studentRoll || ''}","${formatDate(r.issueDate)}","${formatDate(r.dueDate)}","${r.status === 'returned' ? formatDate(r.returnDate) : ''}",${r.fine || 0},"${r.status}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `library_report_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showMessage('CSV exported successfully!');
+        };
+
+        window.exportPDF = function() {
+            if (allData.length === 0) {
+                showMessage('No data to export!', 'error');
+                return;
+            }
+
+            const printWindow = window.open('', '_blank');
+            const totalFines = allData.reduce((sum, r) => sum + (r.fine || 0), 0);
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Library Report - ${new Date().toLocaleDateString()}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; font-size: 12px; }
+                        h1 { text-align: center; color: #4f46e5; margin-bottom: 5px; }
+                        .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+                        .stats { display: flex; justify-content: space-around; margin-bottom: 20px; flex-wrap: wrap; }
+                        .stat { text-align: center; padding: 10px 20px; border: 1px solid #ddd; border-radius: 8px; background: #f9fafb; }
+                        .stat h3 { margin: 0; color: #4f46e5; }
+                        .stat p { margin: 5px 0 0; color: #666; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                        th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
+                        th { background-color: #4f46e5; color: white; }
+                        tr:nth-child(even) { background-color: #f9fafb; }
+                        .fine { color: #dc2626; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h1>📚 DigitalLib - Library Report</h1>
+                    <p class="subtitle">Generated: ${new Date().toLocaleString()}</p>
+                    
+                    <div class="stats">
+                        <div class="stat"><h3>${allData.length}</h3><p>Total Records</p></div>
+                        <div class="stat"><h3>${allData.filter(r => r.status === 'returned').length}</h3><p>Returned</p></div>
+                        <div class="stat"><h3>${allData.filter(r => r.status === 'issued').length}</h3><p>Issued</p></div>
+                        <div class="stat"><h3>$${totalFines.toFixed(2)}</h3><p>Total Fines</p></div>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Student</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Fine</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${allData.map(r => `
+                                <tr>
+                                    <td>${r.bookTitle || '-'}</td>
+                                    <td>${r.studentName || '-'}</td>
+                                    <td>${formatDate(r.issueDate)}</td>
+                                    <td>${formatDate(r.dueDate)}</td>
+                                    <td>${r.status === 'returned' ? formatDate(r.returnDate) : '-'}</td>
+                                    <td class="fine">$${(r.fine || 0).toFixed(2)}</td>
+                                    <td>${r.status}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <script>window.onload = function() { window.print(); }<\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        };
+
+        // Initialize - Start real-time listener
+        loadFilters();
+        startRealtimeListener();
+    </script>
+</body>
+</html>

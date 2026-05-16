@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - DigitalLib</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">📚 DigitalLib</div>
+            <h1>Welcome Back</h1>
+            <p>Sign in to access your library management dashboard</p>
+            
+            <div id="messageBox"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Login As</label>
+                    <select id="userType" required>
+                        <option value="admin">Admin</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginBtn">
+                    🔑 Sign In
+                </button>
+            </form>
+            
+            <p style="margin-top: 1.5rem; color: var(--gray-500); font-size: 0.9rem;">
+                Don't have an account? 
+                <a href="#" id="showRegister" style="color: var(--primary); font-weight: 600;">Register here</a>
+            </p>
+        </div>
+
+        <div class="login-card" id="registerCard" style="display: none;">
+            <div class="logo">👤 DigitalLib</div>
+            <h1>Create Account</h1>
+            <p>Register as a new user</p>
+            
+            <div id="registerMessageBox"></div>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="regName" placeholder="Enter your name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="regPassword" placeholder="Enter your password (min 6 chars)" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label>Register As *</label>
+                    <select id="regUserType" required>
+                        <option value="student">Student</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="regDepartment">
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Civil">Civil</option>
+                        <option value="Business">Business</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="registerBtn">
+                    👤 Register Now
+                </button>
+            </form>
+            
+            <p style="margin-top: 1.5rem; color: var(--gray-500); font-size: 0.9rem;">
+                Already have an account? 
+                <a href="#" id="showLogin" style="color: var(--primary); font-weight: 600;">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCHEc0VL9q5wPX8S-xs0-BWftBrOlX2LU",
+            authDomain: "tr-lib.firebaseapp.com",
+            projectId: "tr-lib",
+            storageBucket: "tr-lib.firebasestorage.app",
+            messagingSenderId: "757818479656",
+            appId: "1:757818479656:web:10592dbbcfd31045f2511d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function showMessage(boxId, message, type = 'success') {
+            const box = document.getElementById(boxId);
+            box.innerHTML = `<div class="alert alert-${type} show">${message}</div>`;
+            setTimeout(() => box.innerHTML = '', 5000);
+        }
+
+        document.getElementById('showRegister').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.querySelector('.login-card').style.display = 'none';
+            document.getElementById('registerCard').style.display = 'block';
+        });
+
+        document.getElementById('showLogin').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('registerCard').style.display = 'none';
+            document.querySelector('.login-card').style.display = 'block';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('userType').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            loginBtn.innerHTML = '⏳ Signing in...';
+            loginBtn.disabled = true;
+            
+            try {
+                const usersRef = collection(db, 'users');
+                const q = query(usersRef, where('email', '==', email), where('password', '==', password));
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    showMessage('messageBox', 'Invalid email or password!', 'error');
+                    loginBtn.innerHTML = '🔑 Sign In';
+                    loginBtn.disabled = false;
+                    return;
+                }
+                
+                let userData = null;
+                snapshot.forEach(doc => {
+                    userData = { id: doc.id, ...doc.data() };
+                });
+                
+                if (userData.userType !== userType) {
+                    showMessage('messageBox', `Please login as ${userData.userType}!`, 'error');
+                    loginBtn.innerHTML = '🔑 Sign In';
+                    loginBtn.disabled = false;
+                    return;
+                }
+                
+                localStorage.setItem('currentUser', JSON.stringify(userData));
+                showMessage('messageBox', 'Login successful! Redirecting...', 'success');
+                
+                setTimeout(() => {
+                    if (userData.userType === 'admin') {
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        window.location.href = 'profile.html';
+                    }
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('messageBox', 'Error: ' + error.message, 'error');
+                loginBtn.innerHTML = '🔑 Sign In';
+                loginBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const userType = document.getElementById('regUserType').value;
+            const department = document.getElementById('regDepartment').value;
+            const registerBtn = document.getElementById('registerBtn');
+            
+            if (!name || !email || !password) {
+                showMessage('registerMessageBox', 'Please fill all required fields!', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showMessage('registerMessageBox', 'Password must be at least 6 characters!', 'error');
+                return;
+            }
+            
+            registerBtn.innerHTML = '⏳ Registering...';
+            registerBtn.disabled = true;
+            
+            try {
+                const usersRef = collection(db, 'users');
+                const q = query(usersRef, where('email', '==', email));
+                const snapshot = await getDocs(q);
+                
+                if (!snapshot.empty) {
+                    showMessage('registerMessageBox', 'Email already registered! Try different email.', 'error');
+                    registerBtn.innerHTML = '👤 Register Now';
+                    registerBtn.disabled = false;
+                    return;
+                }
+                
+                const docRef = await addDoc(collection(db, 'users'), {
+                    name: name,
+                    email: email,
+                    password: password,
+                    userType: userType,
+                    department: department || '',
+                    createdAt: new Date().toISOString()
+                });
+                
+                showMessage('registerMessageBox', 'Registration successful! Redirecting...', 'success');
+                
+                const newUser = {
+                    id: docRef.id,
+                    name: name,
+                    email: email,
+                    userType: userType,
+                    department: department || ''
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(newUser));
+                
+                setTimeout(() => {
+                    if (userType === 'admin') {
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        window.location.href = 'profile.html';
+                    }
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                showMessage('registerMessageBox', 'Error: ' + error.message, 'error');
+                registerBtn.innerHTML = '👤 Register Now';
+                registerBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
